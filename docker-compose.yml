@@ -1,0 +1,27 @@
+services:
+  estudianteprogramacion:
+    build: estudianteprogramacion
+    mem_limit: 512m
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: "jdbc:mysql://estudiante:3306/estudianteprogramacion?createDatabaseIfNotExist=true&serverTimezone=UTC"
+      DB_USER_NAME: root
+      DB_PASSWORD: 1234
+    restart: always
+    depends_on:
+      estudiante:
+        condition: service_healthy
+
+  estudiante:
+    image: mysql:8.0.33
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: 1234
+      MYSQL_DATABASE: estudianteprogramacion
+    restart: always
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p1234"]
+      timeout: 10s
+      retries: 10
